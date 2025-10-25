@@ -1,0 +1,452 @@
+import 'package:flutter/material.dart';
+import 'dart:async';
+import 'dart:math';
+
+void main() {
+  runApp(const FitnessApp());
+}
+
+class FitnessApp extends StatelessWidget {
+  const FitnessApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Fitness Tracker',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        primarySwatch: Colors.green,
+        useMaterial3: true,
+      ),
+      home: const WelcomeScreen(),
+    );
+  }
+}
+
+// ------------------ 1. WELCOME SCREEN ------------------
+class WelcomeScreen extends StatefulWidget {
+  const WelcomeScreen({super.key});
+
+  @override
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends State<WelcomeScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller =
+        AnimationController(vsync: this, duration: const Duration(seconds: 2));
+    _animation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.green.shade50,
+      body: Center(
+        child: FadeTransition(
+          opacity: _animation,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.fitness_center, size: 100, color: Colors.green.shade800),
+              const SizedBox(height: 20),
+              const Text(
+                "Welcome to FitTrack",
+                style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87),
+              ),
+              const SizedBox(height: 40),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => const MenuScreen()),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green.shade700,
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                ),
+                child: const Text("Get Started",
+                    style: TextStyle(color: Colors.white, fontSize: 18)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ------------------ 2. MENU SCREEN ------------------
+class MenuScreen extends StatelessWidget {
+  const MenuScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("FitTrack Menu"),
+        backgroundColor: Colors.green,
+        foregroundColor: Colors.white,
+      ),
+      body: Center(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.symmetric(horizontal: 50),
+          children: [
+            _menuButton(context, "🏋️ Start Workout", const WorkoutScreen()),
+            _menuButton(context, "📈 View Progress", const ProgressScreen()),
+            _menuButton(context, "🎯 Set Goals", const GoalScreen()),
+            _menuButton(context, "🥗 Nutrition Tips", const NutritionTipsScreen()),
+            _menuButton(context, "🧮 BMI Calculator", const BMIScreen()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _menuButton(BuildContext context, String title, Widget screen) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: ElevatedButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => screen),
+          );
+        },
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.green.shade700,
+          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+        ),
+        child: Text(title, style: const TextStyle(color: Colors.white, fontSize: 18)),
+      ),
+    );
+  }
+}
+
+// ------------------ 3. WORKOUT TIMER SCREEN ------------------
+class WorkoutScreen extends StatefulWidget {
+  const WorkoutScreen({super.key});
+
+  @override
+  State<WorkoutScreen> createState() => _WorkoutScreenState();
+}
+
+class _WorkoutScreenState extends State<WorkoutScreen> {
+  int seconds = 0;
+  Timer? timer;
+  bool running = false;
+
+  void startTimer() {
+    timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      setState(() {
+        seconds++;
+      });
+    });
+  }
+
+  void stopTimer() {
+    timer?.cancel();
+  }
+
+  void resetTimer() {
+    timer?.cancel();
+    setState(() {
+      seconds = 0;
+      running = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Workout Timer"),
+        backgroundColor: Colors.green,
+        foregroundColor: Colors.white,
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              "${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}",
+              style: const TextStyle(fontSize: 60, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 40),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ElevatedButton(
+                  onPressed: () {
+                    setState(() {
+                      if (!running) {
+                        running = true;
+                        startTimer();
+                      }
+                    });
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green,
+                    padding:
+                    const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                  ),
+                  child:
+                  const Text("Start", style: TextStyle(color: Colors.white)),
+                ),
+                const SizedBox(width: 15),
+                ElevatedButton(
+                  onPressed: () {
+                    setState(() {
+                      running = false;
+                      stopTimer();
+                    });
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    padding:
+                    const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                  ),
+                  child:
+                  const Text("Stop", style: TextStyle(color: Colors.white)),
+                ),
+                const SizedBox(width: 15),
+                ElevatedButton(
+                  onPressed: resetTimer,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.grey,
+                    padding:
+                    const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                  ),
+                  child:
+                  const Text("Reset", style: TextStyle(color: Colors.white)),
+                ),
+              ],
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ------------------ 4. PROGRESS SCREEN ------------------
+class ProgressScreen extends StatelessWidget {
+  const ProgressScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Weekly Progress"),
+        backgroundColor: Colors.green,
+        foregroundColor: Colors.white,
+      ),
+      body: const Center(
+        child: Text(
+          "Keep going! You’re doing great 💪",
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
+  }
+}
+
+// ------------------ 5. GOAL SCREEN ------------------
+class GoalScreen extends StatefulWidget {
+  const GoalScreen({super.key});
+
+  @override
+  State<GoalScreen> createState() => _GoalScreenState();
+}
+
+class _GoalScreenState extends State<GoalScreen> {
+  final _controller = TextEditingController();
+  String? goal;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Set Your Goal"),
+        backgroundColor: Colors.green,
+        foregroundColor: Colors.white,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            const Text(
+              "Enter your daily workout goal (minutes):",
+              style: TextStyle(fontSize: 18),
+            ),
+            TextField(
+              controller: _controller,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                  hintText: "e.g., 30", border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  goal = _controller.text;
+                });
+              },
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green.shade700,
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 30, vertical: 15)),
+              child: const Text("Save Goal",
+                  style: TextStyle(color: Colors.white, fontSize: 18)),
+            ),
+            const SizedBox(height: 20),
+            if (goal != null)
+              Text("Your Goal: $goal minutes/day 💪",
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ------------------ 6. NUTRITION TIPS SCREEN ------------------
+class NutritionTipsScreen extends StatelessWidget {
+  const NutritionTipsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final tips = [
+      "🥦 Eat more vegetables and fruits.",
+      "💧 Stay hydrated throughout the day.",
+      "🍳 Include protein in every meal.",
+      "🚫 Avoid sugary drinks and snacks.",
+      "😴 Get 7-8 hours of sleep daily.",
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Nutrition Tips"),
+        backgroundColor: Colors.green,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView.builder(
+        padding: const EdgeInsets.all(20),
+        itemCount: tips.length,
+        itemBuilder: (context, index) {
+          return Card(
+            color: Colors.green.shade50,
+            child: ListTile(
+              leading: const Icon(Icons.check_circle, color: Colors.green),
+              title: Text(tips[index]),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+// ------------------ 7. BMI CALCULATOR SCREEN ------------------
+class BMIScreen extends StatefulWidget {
+  const BMIScreen({super.key});
+
+  @override
+  State<BMIScreen> createState() => _BMIScreenState();
+}
+
+class _BMIScreenState extends State<BMIScreen> {
+  final heightController = TextEditingController();
+  final weightController = TextEditingController();
+  double? bmi;
+
+  void calculateBMI() {
+    final height = double.tryParse(heightController.text);
+    final weight = double.tryParse(weightController.text);
+    if (height != null && weight != null && height > 0) {
+      setState(() {
+        bmi = weight / pow(height / 100, 2);
+      });
+    }
+  }
+
+  String getBMICategory() {
+    if (bmi == null) return '';
+    if (bmi! < 18.5) return "Underweight";
+    if (bmi! < 24.9) return "Normal";
+    if (bmi! < 29.9) return "Overweight";
+    return "Obese";
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("BMI Calculator"),
+        backgroundColor: Colors.green,
+        foregroundColor: Colors.white,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            TextField(
+              controller: heightController,
+              decoration: const InputDecoration(
+                labelText: "Height (cm)",
+                border: OutlineInputBorder(),
+              ),
+              keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 20),
+            TextField(
+              controller: weightController,
+              decoration: const InputDecoration(
+                labelText: "Weight (kg)",
+                border: OutlineInputBorder(),
+              ),
+              keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: calculateBMI,
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green.shade700,
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 40, vertical: 15)),
+              child: const Text("Calculate",
+                  style: TextStyle(color: Colors.white, fontSize: 18)),
+            ),
+            const SizedBox(height: 20),
+            if (bmi != null)
+              Text(
+                "Your BMI: ${bmi!.toStringAsFixed(1)} (${getBMICategory()})",
+                style:
+                const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
